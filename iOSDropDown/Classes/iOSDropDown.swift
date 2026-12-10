@@ -22,6 +22,8 @@ open class DropDown: UITextField {
     @IBInspectable public var itemsTintColor: UIColor = .blue
     @IBInspectable public var selectedRowColor: UIColor = .systemPink
     @IBInspectable public var hideOptionsWhenSelect = true
+    /// Lets each row grow to show its whole option, instead of cutting a long one off at `rowHeight`.
+    @IBInspectable public var growsRowsToFitOptions = false
     @IBInspectable public var isSearchEnable: Bool = true {
         didSet {
             addGesture()
@@ -52,6 +54,9 @@ open class DropDown: UITextField {
     }
 
     // Variables
+    /// The row's side margins and its checkmark, which the option's text cannot use.
+    fileprivate let optionTextInset: CGFloat = 84
+    fileprivate let optionVerticalPadding: CGFloat = 24
     fileprivate var tableheightX: CGFloat = 100
     fileprivate var dataArray = [String]()
     fileprivate var imageArray = [String]()
@@ -204,6 +209,20 @@ open class DropDown: UITextField {
         return superView!.convert(pnt, to: baseView)
     }
 
+    fileprivate var optionsHeight: CGFloat {
+        return dataArray.reduce(0) { $0 + height(of: $1) }
+    }
+
+    fileprivate func height(of option: String) -> CGFloat {
+        guard growsRowsToFitOptions else { return rowHeight }
+        let textWidth = frame.width - optionTextInset
+        let textHeight = (option as NSString).boundingRect(with: CGSize(width: textWidth, height: .greatestFiniteMagnitude),
+                                                           options: .usesLineFragmentOrigin,
+                                                           attributes: [.font: font ?? UIFont.systemFont(ofSize: UIFont.systemFontSize)],
+                                                           context: nil).height
+        return max(rowHeight, ceil(textHeight) + optionVerticalPadding)
+    }
+
     public func showList() {
         if parentController == nil {
             parentController = parentViewController
@@ -212,8 +231,8 @@ open class DropDown: UITextField {
         pointToParent = getConvertedPoint(self, baseView: parentController?.view)
         parentController?.view.insertSubview(backgroundView, aboveSubview: self)
         TableWillAppearCompletion()
-        if listHeight > rowHeight * CGFloat(dataArray.count) {
-            tableheightX = rowHeight * CGFloat(dataArray.count)
+        if listHeight > optionsHeight {
+            tableheightX = optionsHeight
         } else {
             tableheightX = listHeight
         }
@@ -293,8 +312,8 @@ open class DropDown: UITextField {
     }
 
     func reSizeTable() {
-        if listHeight > rowHeight * CGFloat(dataArray.count) {
-            tableheightX = rowHeight * CGFloat(dataArray.count)
+        if listHeight > optionsHeight {
+            tableheightX = optionsHeight
         } else {
             tableheightX = listHeight
         }
@@ -427,6 +446,10 @@ extension DropDown: UITableViewDataSource {
 // MARK: UITableViewDelegate
 
 extension DropDown: UITableViewDelegate {
+    public func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        return height(of: dataArray[indexPath.row])
+    }
+
     public func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         
         let currentIndex = (indexPath as NSIndexPath).row

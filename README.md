@@ -161,6 +161,7 @@ You can customizes these properties of the drop down:
 - `rowBackgroundColor` : Color of  DropDown Default value is `.white`
 - `listHeight`: The maximum Height of of List. Default value is `150 ` 
 - `rowHeight`: The  Height of of List in the List. Default value is  ` 30`
+- `growsRowsToFitOptions`: Lets each row grow to show its whole option, instead of cutting a long one off at `rowHeight`. Default value is `false`
 - `selectedIndex`:For preSelection of any of item in list
 - `arrowSize`: The Size of arrow . Default value is `15 ` 
 - `arrowColor`: The Color of arrow . Default value is `.black ` 
